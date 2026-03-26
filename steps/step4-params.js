@@ -54,8 +54,28 @@ app.get('/api/subscriptions', (req, res) => {
 //   http://localhost:8080/api/subscriptions/999  → 404
 //   http://localhost:8080/api/subscriptions/abc  → 400
 //   http://localhost:8080/api/subscriptions/-1   → 400
+app.get("/api/subscriptions/:id", (req, res) => {
+  // 1)
+  const id = req.params.id;
 
+  // 2) isNaN()으로 숫자인지 검증
+  if (isNaN(id)) {
+    return res.status(400).json({ success: false, message: 'ID는 숫자여야 합니다' });
+  }
 
+  // 3) Number()로 변환 후 양수인지 검증
+  const numId = Number(id);
+  if (numId <= 0) {
+    return res.status(400).json({ success: false, message: 'ID는 양수여야 합니다' })
+  }
+
+  // 4) subscriptions.find()로 해당 ID의 구독
+  const subscription = subscriptions.find((sub) => sub.id === numId);
+  if (!subscription) {
+    return res.status(404).json({ success: false, message: '구독을 찾을 수 없습니다' })
+  }
+  res.json({ success: true, data: subscription })
+})
 
 
 // ─────────────────────────────────────────────
@@ -71,8 +91,17 @@ app.get('/api/subscriptions', (req, res) => {
 // }
 //
 // 테스트: http://localhost:8080/api/users/10/subscriptions/5
+app.get("/api/users/:userId/subscriptions/:subId", (req, res) => {
+  const { userId, subId } = req.params;
 
-
+  res.json(
+    {
+      userId: Number(userId),
+      subscriptionId: Number(subId),
+      message: `유저 ${userId}의 구독, ${subId}번 조회`
+    }
+  )
+})
 
 
 // ─────────────────────────────────────────────

@@ -39,8 +39,11 @@ const subscriptions = [
 // { service: ???, cycle: ???, allParams: req.query }
 //
 // 테스트: http://localhost:8080/api/debug-query?service=Netflix&cycle=monthly
+app.get("/api/debug-query", (req, res) => {
+  const { service, cycle } = req.query;
 
-
+  res.json({ service, cycle, allParams: req.query });
+})
 
 
 // ─────────────────────────────────────────────
@@ -65,19 +68,24 @@ app.get('/api/subscriptions', (req, res) => {
 
   // TODO 2a: service 필터링
   // service 값이 있으면 results를 필터링하세요
-
+  if (service) {
+    results = results.filter((s) => {
+      return s.service.toLowerCase().includes(service.toLowerCase())
+    });
+  }
 
   // TODO 2b: cycle 필터링 (정확히 일치)
   // 테스트: ?cycle=yearly
-
+  if (cycle) {results = results.filter((s) => s.cycle === cycle)}
 
   // TODO 2c: minPrice 필터링
   // 힌트: 쿼리 파라미터는 항상 문자열이므로 Number()로 변환 필요
   // 테스트: ?minPrice=10000
-
+  if (minPrice) {results = results.filter((s) => s.price >= Number(minPrice))}  
 
   // TODO 2d: maxPrice 필터링
   // 테스트: ?minPrice=10000&maxPrice=20000
+  if (maxPrice) {results = results.filter((s) => s.cycle <= Number(maxPrice))}
 
 
   // ─────────────────────────────────────────
@@ -89,6 +97,11 @@ app.get('/api/subscriptions', (req, res) => {
   //
   // 힌트: results.sort((a, b) => { ... })
   // 힌트: 문자열 비교 시 .toLowerCase() 사용
+  // if (sort) {
+  //   results.sort((a, b) => {
+      
+  //   })
+  // }
 
 
   // ─────────────────────────────────────────

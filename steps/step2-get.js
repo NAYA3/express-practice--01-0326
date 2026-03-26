@@ -47,8 +47,7 @@ const subscriptions = [
 // TODO 1: 전체 목록 조회 (배열 그대로 반환)
 // ─────────────────────────────────────────────
 // GET /api/subscriptions → subscriptions 배열을 JSON으로 응답
-
-
+app.get("/api/subscriptions", (req, res) => res.json(subscriptions));
 
 
 // ─────────────────────────────────────────────
@@ -61,8 +60,15 @@ const subscriptions = [
 //   count: 3,          ← 배열의 길이
 //   data: [...]        ← subscriptions 배열
 // }
-
-
+app.get("//api/subscriptions-v2", (req, res) => {
+  res.send(
+    {
+      success: true,
+      count: subscriptions.length,
+      data: subscriptions,
+    },
+  );
+});
 
 
 // ─────────────────────────────────────────────
@@ -74,8 +80,16 @@ const subscriptions = [
 // - subscriptions가 비어있으면 → 404 + { success: false, message: '구독 내역이 없습니다' }
 // - 정상이면 → { success: true, data: subscriptions }
 // - 에러 발생 시 → 500 + { success: false, message: '서버 오류가 발생했습니다' }
-
-
+app.get("/api/subscriptions-safe", (req, res) => {
+  try {
+    if (!subscriptions || subscriptions.length === 0) {
+      return res.status(404).json({ success: false, message: "구독 내역이 없습니다" });
+    }
+    res.json({ success: true, data: subscriptions });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "서버 오류가 발생했습니다" });
+  }
+});
 
 
 // ─────────────────────────────────────────────
